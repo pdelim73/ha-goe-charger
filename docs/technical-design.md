@@ -248,6 +248,6 @@ following semantic versioning (`MAJOR.MINOR.PATCH`):
 
 | Version | Changes |
 |---|---|
-| 1.0.1 | Fixed `charging_power`, `power_l1`-`l3` (10x-100x too high) and `current_l1`-`l3` (10x too low): the `nrg` array arrives in native W/A on Gemini V4 firmware 60.5, not the v1-spec scaled units. |
 | 1.0.2 | Fixed `active_phases` reading 0 while charging: now derived from `pha` (post-contactor), falling back to measured `nrg` current/power, then `pnp`. |
+| 1.0.1 | Fixed `charging_power`, `power_l1`-`l3` (10x-100x too high) and `current_l1`-`l3` (10x too low): the `nrg` array arrives in native W/A on Gemini V4 firmware 60.5, not the v1-spec scaled units. |
 | 1.0.0 | Initial release: read-only local API v2 polling, ~26 sensors + 5 binary sensors, UI config flow and options flow (poll interval), diagnostics with the serial redacted. |
