@@ -70,6 +70,33 @@ def _nrg_scaled(index: int, factor: float) -> Callable[[dict[str, Any]], float |
     return _value
 
 
+def _active_phases(data: dict[str, Any]) -> int | None:
+    """Number of phases the car is actually charging on.
+
+    `pnp` is a configured/negotiated phase count and reads 0 on some Gemini
+    firmware even while charging on one phase. Prefer `pha` (index 3-5 =
+    phases present *after* the contactor, i.e. really carrying load), then
+    fall back to measured current/power in `nrg`, then to `pnp`.
+    """
+    pha = data.get("pha")
+    if isinstance(pha, list) and len(pha) >= 6:
+        count = sum(1 for v in pha[3:6] if v)
+        if count:
+            return count
+    measured = [
+        1
+        for i in (1, 2, 3)
+        if (_nrg(data, 3 + i) or 0) > 0.5 or (_nrg(data, 6 + i) or 0) > 50
+    ]
+    if measured:
+        return len(measured)
+    pnp = data.get("pnp")
+    if isinstance(pnp, (int, float)) and pnp > 0:
+        return int(pnp)
+    # Nothing indicates load: idle. Report 0 only if we saw any data at all.
+    return 0 if (pha is not None or pnp is not None) else None
+
+
 def _error_state(data: dict[str, Any]) -> str | None:
     """Translate `err`: the API documents null as "no error", not "unknown" -
     treat it as code 0 ("none") rather than surfacing it as unavailable.
@@ -185,7 +212,7 @@ SENSOR_DESCRIPTIONS: tuple[GoeSensorDescription, ...] = (
         translation_key="active_phases",
         icon="mdi:sine-wave",
         entity_category=EntityCategory.DIAGNOSTIC,
-        value_fn=lambda d: d.get("pnp"),
+        value_fn=_active_phases,
     ),
     # --- current limits (informational only - never written) ------------
     GoeSensorDescription(

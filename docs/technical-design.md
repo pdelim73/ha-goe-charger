@@ -122,7 +122,7 @@ as direct volts, so it was correct from the start.
 | Total energy | `eto` | Wh → kWh, lifetime |
 | Charging power | `nrg[11]` | already in W (see scaling note above) |
 | Power/Voltage/Current L1-L3 | `nrg[...]` | disabled by default (diagnostic detail) |
-| Active phases | `pnp` | 1 or 3 |
+| Active phases | `pha` (post-contactor), fallback `nrg`, `pnp` | 0, 1 or 3 |
 | Allowed charging current | `acu` | what the car is currently allowed to draw - informational |
 | Max current limit | `ama` | charger's configured ceiling - informational, diagnostic |
 | Energy logic mode | `lmo` | default / awattar / next_trip |
@@ -249,4 +249,5 @@ following semantic versioning (`MAJOR.MINOR.PATCH`):
 | Version | Changes |
 |---|---|
 | 1.0.1 | Fixed `charging_power`, `power_l1`-`l3` (10x-100x too high) and `current_l1`-`l3` (10x too low): the `nrg` array arrives in native W/A on Gemini V4 firmware 60.5, not the v1-spec scaled units. |
+| 1.0.2 | Fixed `active_phases` reading 0 while charging: now derived from `pha` (post-contactor), falling back to measured `nrg` current/power, then `pnp`. |
 | 1.0.0 | Initial release: read-only local API v2 polling, ~26 sensors + 5 binary sensors, UI config flow and options flow (poll interval), diagnostics with the serial redacted. |

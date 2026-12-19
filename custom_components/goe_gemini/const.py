@@ -23,7 +23,7 @@ STATUS_KEYS: list[str] = [
     # charging state
     "car", "err", "modelStatus", "alw",
     # energy / power (nrg is the legacy combined array, see sensor.py)
-    "wh", "eto", "nrg", "pnp",
+    "wh", "eto", "nrg", "pnp", "pha",
     # current limits (read-only display only, never written)
     "acu", "ama",
     # PV / energy management
