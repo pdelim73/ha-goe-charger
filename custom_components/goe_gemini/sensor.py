@@ -74,13 +74,14 @@ def _active_phases(data: dict[str, Any]) -> int | None:
     """Number of phases the car is actually charging on.
 
     `pnp` is a configured/negotiated phase count and reads 0 on some Gemini
-    firmware even while charging on one phase. Prefer `pha` (index 3-5 =
-    phases present *after* the contactor, i.e. really carrying load), then
+    firmware even while charging on one phase. Prefer `pha` (index 0-2 =
+    L1-L3 *after* the contactor, i.e. the car side; index 3-5 = before the
+    contactor / grid supply, which reads 3 even on one-phase charging), then
     fall back to measured current/power in `nrg`, then to `pnp`.
     """
     pha = data.get("pha")
     if isinstance(pha, list) and len(pha) >= 6:
-        count = sum(1 for v in pha[3:6] if v)
+        count = sum(1 for v in pha[0:3] if v)
         if count:
             return count
     measured = [
